@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قطاع أمن المنشآت - ULG | البوابة الرسمية</title>
+
+  <!-- خطوط عربية عصرية عالية الوضوح -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'IBM Plex Sans Arabic', 'sans-serif'],
+            arabic: ['IBM Plex Sans Arabic', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            military: {
+              950: '#050c08',
+              900: '#07110b',
+              850: '#0b1911',
+              800: '#102418',
+              700: '#173322',
+              lime: '#a3e635',
+              limeBright: '#bef264',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* شبكة تكتيكية خفيفة في الخلفية */
+    .tactical-bg-dark {
+      background-color: #07110b;
+      background-image:
+        radial-gradient(circle at 80% 10%, rgba(163, 230, 53, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 15% 40%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+        linear-gradient(rgba(163, 230, 53, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(163, 230, 53, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .tactical-bg-light {
+      background-color: #f3f7f4;
+      background-image:
+        radial-gradient(circle at 80% 10%, rgba(101, 163, 13, 0.09) 0%, transparent 45%),
+        linear-gradient(rgba(20, 83, 45, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 83, 45, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* تأثير تتبع الماوس الناعم على شريط التنقل العلوي (HUD) */
+    #mainHeader {
+      --mx: 50%;
+      --my: 50%;
+      --spot-opacity: 0;
+    }
+
+    #mainHeader::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--spot-opacity);
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        300px circle at var(--mx) var(--my),
+        rgba(163, 230, 53, 0.16),
+        transparent 72%
+      );
+      z-index: 0;
+    }
+
+    /* تأثير تحويم ناعم ومستقر لأزرار القائمة */
+    .hud-nav-link {
+      position: relative;
+      border: 1px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .hud-nav-link:not(.is-active):hover {
+      background-color: rgba(163, 230, 53, 0.14);
+      border-color: rgba(163, 230, 53, 0.35);
+      box-shadow: 0 0 14px rgba(163, 230, 53, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .hud-nav-link.is-active {
+      background-color: #a3e635;
+      color: #07110b !important;
+      border-color: #bef264;
+      box-shadow: 0 4px 18px rgba(163, 230, 53, 0.32);
+    }
+
+    /* رفع وتوهج ناعم للبطاقات */
+    .tactical-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease;
+    }
+
+    .tactical-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* حركة ظهور تدريجية آمنة (تبقى مرئية دائماً كخيار افتراضي) */
+    .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-hidden {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    /* شريط التقدم العلوي */
+    #scrollProgress {
+      transition: width 0.1s linear;
+    }
+
+    /* تخصيص شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07110b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f3d2b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a3e635;
+    }
+  </style>
+</head>
+
+<body class="tactical-bg-dark text-slate-100 dark:text-slate-100 transition-colors duration-300 selection:bg-lime-400 selection:text-military-900">
+
+  <!-- شريط مؤشر التقدم العلوي -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-50 bg-transparent pointer-events-none">
+    <div id="scrollProgress" class="h-full w-0 bg-gradient-to-l from-lime-400 via-emerald-400 to-lime-300 shadow-[0_0_10px_#a3e635]"></div>
+  </div>
+
+  <!-- شريط التنقل العلوي الثابت (HUD Header) -->
+  <header id="mainHeader" class="sticky top-0 z-40 border-b border-lime-500/20 bg-[#07110b]/90 dark:bg-[#07110b]/90 backdrop-blur-xl transition-colors duration-300">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-3 py-3">
+
+        <!-- اليمين: درع القطاع والشعار -->
+        <a href="#home" class="flex items-center gap-3 shrink-0 group focus:outline-none">
+          <div class="relative w-11 h-11 flex items-center justify-center">
+            <svg viewBox="0 0 64 72" class="w-full h-full drop-shadow-[0_0_10px_rgba(163,230,53,0.35)] transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+              <defs>
+                <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#bef264" />
+                  <stop offset="100%" stop-color="#65a30d" />
+                </linearGradient>
+              </defs>
+              <path d="M32 3 L58 13 V34 C58 51 46 63 32 69 C18 63 6 51 6 34 V13 L32 3 Z" fill="url(#shieldGrad)" stroke="#ecfccb" stroke-width="2" />
+              <path d="M32 8 L53 16.5 V34 C53 48 43 58 32 63.5 C21 58 11 48 11 34 V16.5 L32 8 Z" fill="#07110b" fill-opacity="0.2" />
+              <text x="32" y="45" text-anchor="middle" fill="#07110b" font-family="Cairo, sans-serif" font-weight="900" font-size="29">6</text>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="text-base sm:text-lg font-black text-lime-400 dark:text-lime-400 tracking-tight">
+              قطاع أمن المنشآت
+            </div>
+            <div class="text-[11px] sm:text-xs font-medium text-slate-300/80 dark:text-slate-300/80" id="headerSubtitle">
+              سيرفر ULG - القيادة العامة
+            </div>
+          </div>
+        </a>
+
+        <!-- الوسط: روابط التنقل الرئيسية -->
+        <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-1.5 px-2 py-1.5 rounded-2xl bg-lime-500/[0.05] border border-lime-500/15">
+          <a href="#home" data-nav="home" class="hud-nav-link is-active px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-bold">
+            الصفحة الرئيسية
+          </a>
+          <a href="#weapons" data-nav="weapons" class="hud-nav-link px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-bold text-slate-200">
+            قسم الأسلحة
+          </a>
+          <a href="#vehicles" data-nav="vehicles" class="hud-nav-link px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-bold text-slate-200">
+            قسم المركبات
+          </a>
+          <a href="#courses" data-nav="courses" class="hud-nav-link px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-bold text-slate-200">
+            قسم الدورات
+          </a>
+          <a href="#special-forces" data-nav="special-forces" class="hud-nav-link px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-bold text-slate-200">
+            مديرية القوات الخاصة
+          </a>
+          <a href="#leaders" data-nav="leaders" class="hud-nav-link px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-bold text-slate-200">
+            قيادات أمن المنشآت
+          </a>
+        </nav>
+
+        <!-- اليسار: زر البحث + زر تبديل المظهر + قائمة الجوال -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- زر البحث السريع -->
+          <button
+            type="button"
+            onclick="openSearchModal()"
+            title="البحث السريع (Ctrl + K)"
+            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border border-lime-500/30 bg-lime-500/10 text-lime-300 hover:bg-lime-500/20 hover:border-lime-400 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <span class="hidden sm:inline">بحث</span>
+            <kbd class="hidden md:inline-block px-1.5 py-0.5 text-[10px] rounded bg-black/30 text-lime-300/80 border border-lime-500/20">Ctrl+K</kbd>
+          </button>
+
+          <!-- زر تبديل لون الصفحة (داكن / فاتح) -->
+          <button
+            type="button"
+            id="themeToggleBtn"
+            onclick="toggleTheme()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-lime-500/35 bg-[#0e2016] text-lime-300 hover:bg-lime-400 hover:text-military-900 transition cursor-pointer"
+          >
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+            <span>داكن / فاتح</span>
+          </button>
+
+          <!-- زر القائمة للشاشات الصغيرة والمتوسطة -->
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            onclick="toggleMobileMenu()"
+            aria-label="فتح القائمة"
+            class="lg:hidden p-2 rounded-xl border border-lime-500/30 bg-lime-500/10 text-lime-300 hover:bg-lime-500/20 transition cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- قائمة التنقل المنسدلة للجوال -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-lime-500/15">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <a href="#home" data-nav="home" onclick="closeMobileMenu()" class="hud-nav-link is-active px-3 py-2.5 rounded-xl text-xs font-bold text-center">الصفحة الرئيسية</a>
+          <a href="#weapons" data-nav="weapons" onclick="closeMobileMenu()" class="hud-nav-link px-3 py-2.5 rounded-xl text-xs font-bold text-center text-slate-200">قسم الأسلحة</a>
+          <a href="#vehicles" data-nav="vehicles" onclick="closeMobileMenu()" class="hud-nav-link px-3 py-2.5 rounded-xl text-xs font-bold text-center text-slate-200">قسم المركبات</a>
+          <a href="#courses" data-nav="courses" onclick="closeMobileMenu()" class="hud-nav-link px-3 py-2.5 rounded-xl text-xs font-bold text-center text-slate-200">قسم الدورات</a>
+          <a href="#special-forces" data-nav="special-forces" onclick="closeMobileMenu()" class="hud-nav-link px-3 py-2.5 rounded-xl text-xs font-bold text-center text-slate-200">مديرية القوات الخاصة</a>
+          <a href="#leaders" data-nav="leaders" onclick="closeMobileMenu()" class="hud-nav-link px-3 py-2.5 rounded-xl text-xs font-bold text-center text-slate-200">قيادات أمن المنشآت</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 py-10 sm:py-14">
+
+    <!-- ==================== 1. القسم الرئيسي (HERO) ==================== -->
+    <section id="home" class="relative scroll-mt-24">
+      <!-- بطاقة الترحيب الرئيسية -->
+      <div class="relative overflow-hidden rounded-3xl border border-lime-500/25 bg-gradient-to-br from-[#0d2217]/95 via-[#091810]/95 to-[#06100b]/95 dark:from-[#0d2217]/95 dark:via-[#091810]/95 dark:to-[#06100b]/95 light-card p-6 sm:p-12 lg:p-14 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <!-- توهج زخرفي خلفي -->
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-lime-400/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center space-y-6">
+          <!-- شارة الحالة الرسمية -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lime-400/15 border border-lime-400/35 text-lime-300 text-xs sm:text-sm font-bold">
+            <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+            <span>البوابة الرسمية المعتمدة • ULG</span>
+          </div>
+
+          <!-- العنوان الرئيسي -->
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-lime-400 leading-snug tracking-tight">
+            مرحبًا بكم في البوابة الرسمية لقطاع أمن المنشآت - ULG
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300/90 max-w-2xl mx-auto leading-relaxed">
+            المرجع الميداني والتنظيمي المعتمد لكافة منسوبي قطاع أمن المنشآت في سيرفر ULG؛ يشمل لوائح التسليح، الأسطول الميداني، الدورات التخصصية، والهيكل القيادي.
+          </p>
+
+          <!-- الأزرار الثلاثة الرئيسية -->
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
+            <button
+              type="button"
+              onclick="openQuickInfoModal('recruitment')"
+              class="px-5 sm:px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-military-900 font-extrabold text-sm sm:text-base shadow-[0_10px_25px_rgba(163,230,53,0.28)] hover:-translate-y-0.5 transition cursor-pointer"
+            >
+              متطلبات توظيف أمن المنشآت
+            </button>
+
+            <button
+              type="button"
+              onclick="openQuickInfoModal('schedule')"
+              class="px-5 sm:px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-military-900 font-extrabold text-sm sm:text-base shadow-[0_10px_25px_rgba(245,158,11,0.28)] hover:-translate-y-0.5 transition cursor-pointer"
+            >
+              جدول أمن المنشآت المعتمد - يو إل جي
+            </button>
+
+            <button
+              type="button"
+              onclick="openQuickInfoModal('coursesPortal')"
+              class="px-5 sm:px-6 py-3.5 rounded-2xl bg-lime-400 hover:bg-lime-300 text-military-900 font-extrabold text-sm sm:text-base shadow-[0_10px_25px_rgba(163,230,53,0.28)] hover:-translate-y-0.5 transition cursor-pointer"
+            >
+              بوابة الدورات التدريبية
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقات الركائز الثلاث -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mt-7">
+        <!-- الركيزة 1: المهام والواجبات -->
+        <article class="tactical-card reveal-item rounded-2xl border border-lime-500/20 bg-[#0b1b12]/90 light-card p-6 shadow-lg hover:border-lime-400/50">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-lime-400/15 text-lime-300 border border-lime-400/25">الركيزة 01</span>
+            <div class="w-10 h-10 rounded-xl bg-lime-400/10 border border-lime-400/25 flex items-center justify-center text-lime-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+          </div>
+          <h2 class="text-xl font-extrabold text-lime-400 mb-2.5">المهام والواجبات</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            الحفاظ على الميناء البحري. تفتيش المواطنين. تفتيش المركبات. مكافحة الإرهاب. خفر السواحل. الجناح الجوي.
+          </p>
+        </article>
+
+        <!-- الركيزة 2: التدريب والتأهيل -->
+        <article class="tactical-card reveal-item rounded-2xl border border-lime-500/20 bg-[#0b1b12]/90 light-card p-6 shadow-lg hover:border-lime-400/50">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-lime-400/15 text-lime-300 border border-lime-400/25">الركيزة 02</span>
+            <div class="w-10 h-10 rounded-xl bg-lime-400/10 border border-lime-400/25 flex items-center justify-center text-lime-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+          </div>
+          <h2 class="text-xl font-extrabold text-lime-400 mb-2.5">التدريب والتأهيل</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            دورات تخصصية مكثفة في الرماية والملاحة والاقتحام والتعامل الميداني لرفع كفاءة الأفراد والضباط.
+          </p>
+        </article>
+
+        <!-- الركيزة 3: الانضباط العسكري -->
+        <article class="tactical-card reveal-item rounded-2xl border border-lime-500/20 bg-[#0b1b12]/90 light-card p-6 shadow-lg hover:border-lime-400/50">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-lime-400/15 text-lime-300 border border-lime-400/25">الركيزة 03</span>
+            <div class="w-10 h-10 rounded-xl bg-lime-400/10 border border-lime-400/25 flex items-center justify-center text-lime-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+          </div>
+          <h2 class="text-xl font-extrabold text-lime-400 mb-2.5">الانضباط العسكري</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            الالتزام التام بالتسلسل القيادي والبروتوكولات اللاسلكية وقوانين السيرفر تحت إشراف القيادة العليا.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 2. قسم الأسلحة ==================== -->
+    <section id="weapons" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-lime-500/20 pb-5">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-lime-400/80 uppercase">التسليح الميداني المعتمد</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-lime-400 mt-1">قسم الأسلحة</h2>
+          <p class="text-sm text-slate-300/85 mt-1">الأسلحة المعتمدة واستخدام كل منها.</p>
+        </div>
+
+        <!-- فلتر فئة السلاح -->
+        <div class="flex flex-wrap gap-2" id="weaponFilters">
+          <button type="button" onclick="filterWeapons('all', this)" class="filter-btn active-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-400 text-military-900 border border-lime-400 cursor-pointer">الكل (5)</button>
+          <button type="button" onclick="filterWeapons('خفيف', this)" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer">سلاح خفيف</button>
+          <button type="button" onclick="filterWeapons('متوسط', this)" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer">سلاح متوسط</button>
+          <button type="button" onclick="filterWeapons('ثقيل', this)" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer">ثقيل وقوات خاصة</button>
+        </div>
+      </div>
+
+      <!-- شبكة بطاقات الأسلحة -->
+      <div id="weaponsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== 3. قسم المركبات ==================== -->
+    <section id="vehicles" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-lime-500/20 pb-5">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-lime-400/80 uppercase">الأسطول والدوريات</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-lime-400 mt-1">قسم المركبات</h2>
+          <p class="text-sm text-slate-300/85 mt-1">المركبات المتاحة للقطاع ومهام كل نوع.</p>
+        </div>
+
+        <!-- فلتر فئة المركبات -->
+        <div class="flex flex-wrap gap-2" id="vehicleFilters">
+          <button type="button" onclick="filterVehicles('all', this)" class="v-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-400 text-military-900 border border-lime-400 cursor-pointer">الكل (8)</button>
+          <button type="button" onclick="filterVehicles('أفراد', this)" class="v-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer">الأفراد والصف</button>
+          <button type="button" onclick="filterVehicles('ضباط', this)" class="v-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer">الضباط والقيادة</button>
+          <button type="button" onclick="filterVehicles('خاصة', this)" class="v-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer">القوات الخاصة</button>
+        </div>
+      </div>
+
+      <!-- شبكة بطاقات المركبات -->
+      <div id="vehiclesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- ==================== 4. قسم الدورات ==================== -->
+    <section id="courses" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-lime-500/20 pb-5">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-lime-400/80 uppercase">الأكاديمية والتأهيل التخصصي</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-lime-400 mt-1">قسم الدورات</h2>
+          <p class="text-sm text-slate-300/85 mt-1">دورات تدريبية لرفع الكفاءة والترقي.</p>
+        </div>
+        <div class="text-xs font-bold text-lime-300/90 bg-lime-500/10 border border-lime-500/25 px-3.5 py-2 rounded-xl self-start md:self-auto">
+          إجمالي الدورات المعتمدة: 9 دورات تخصصية
+        </div>
+      </div>
+
+      <!-- شبكة بطاقات الدورات التسع -->
+      <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== 5. مديرية القوات الخاصة ==================== -->
+    <section id="special-forces" class="scroll-mt-24 space-y-8">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30 mb-2">
+          وحدة النخبة والتدخل السريع
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-lime-400">مديرية القوات الخاصة</h2>
+      </div>
+
+      <!-- البطاقة التعريفية الرئيسية لمديرية القوات الخاصة -->
+      <div class="max-w-3xl mx-auto">
+        <div
+          onclick="openDetailModal({
+            badge: 'أمن المنشآت',
+            title: 'مديرية القوات الخاصة',
+            subtitle: 'الملف الخاص بمديرية القوات الخاصة',
+            description: 'وحدة النخبة الميدانية في قطاع أمن المنشآت، تتولى المهام عالية الخطورة، مكافحة الإرهاب، اقتحام المواقع المحصنة، واستخدام الأسلحة الثقيلة والقناصة وفق أعلى معايير الانضباط.',
+            meta: [
+              { label: 'مرجع مديرية القوات الخاصة', value: 'Hamed' },
+              { label: 'مسؤول مديرية القوات الخاصة', value: 'Vardy Johnson' },
+              { label: 'نائب المسؤول', value: 'Messi Johnson' },
+              { label: 'مدرب', value: 'Carl Johnson' }
+            ]
+          })"
+          class="tactical-card cursor-pointer overflow-hidden rounded-3xl border border-lime-500/30 bg-[#0b1b12]/95 light-card shadow-2xl hover:border-lime-400"
+        >
+          <!-- صورة مديرية القوات الخاصة (تقرأ تلقائياً ملف الصورة المسمى: مديرية القوات الخاصة.png) -->
+          <div class="relative h-56 sm:h-64 bg-gradient-to-br from-[#060f0a] via-[#10291b] to-[#08150e] flex items-center justify-center overflow-hidden border-b border-lime-500/20">
+            <img
+              src="مديرية القوات الخاصة.png"
+              onerror="this.src='https://placehold.co/800x420/0a1d13/a3e635?text=مديرية+القوات+الخاصة'"
+              alt="مديرية القوات الخاصة"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-lg text-xs font-bold bg-black/70 text-lime-300 border border-lime-400/35 backdrop-blur-sm">
+              اضغط لعرض الملف التنظيمي
+            </span>
+          </div>
+
+          <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30 mb-2">
+                أمن المنشآت
+              </span>
+              <h3 class="text-2xl font-black text-lime-400">مديرية القوات الخاصة</h3>
+              <p class="text-sm text-slate-300 mt-1">الملف الخاص بمديرية القوات الخاصة</p>
+            </div>
+            <div class="shrink-0">
+              <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime-400/15 text-lime-300 border border-lime-400/30 text-xs font-bold">
+                <span>هيكل المديرية المعتمد</span>
+                <span>←</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقات قيادة ومدربي مديرية القوات الخاصة (4 بطاقات) -->
+      <div class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="tactical-card reveal-item rounded-2xl border border-lime-500/25 bg-[#0b1b12]/90 light-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-lime-400/90 mb-1">مرجع مديرية القوات الخاصة</div>
+            <div class="text-lg font-black text-white dark:text-white light-title">Hamed</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30">المرجع العام</span>
+        </div>
+
+        <div class="tactical-card reveal-item rounded-2xl border border-lime-500/25 bg-[#0b1b12]/90 light-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-lime-400/90 mb-1">مسؤول مديرية القوات الخاصة</div>
+            <div class="text-lg font-black text-white dark:text-white light-title">Vardy Johnson</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30">المسؤول</span>
+        </div>
+
+        <div class="tactical-card reveal-item rounded-2xl border border-lime-500/25 bg-[#0b1b12]/90 light-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-lime-400/90 mb-1">نائب المسؤول</div>
+            <div class="text-lg font-black text-white dark:text-white light-title">Messi Johnson</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30">نائب المسؤول</span>
+        </div>
+
+        <div class="tactical-card reveal-item rounded-2xl border border-lime-500/25 bg-[#0b1b12]/90 light-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-lime-400/90 mb-1">مدرب</div>
+            <div class="text-lg font-black text-white dark:text-white light-title">Carl Johnson</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30">مدرب معتمد</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. قيادات أمن المنشآت ==================== -->
+    <section id="leaders" class="scroll-mt-24 space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30 mb-2">
+          التسلسل القيادي الأعلى
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-lime-400">قيادات أمن المنشآت</h2>
+        <p class="text-sm text-slate-300/85 mt-1">القيادة العليا المشرفة على سير العمل والانضباط في القطاع.</p>
+      </div>
+
+      <!-- شبكة القيادات الست -->
+      <div id="leadershipGrid" class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- تذييل الصفحة (Footer) -->
+  <footer class="border-t border-lime-500/20 bg-[#050c08] text-slate-400 py-8 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span>
+        <span class="font-bold text-lime-400">قطاع أمن المنشآت - سيرفر ULG</span>
+      </div>
+      <p class="text-center sm:text-left text-slate-400">
+        جميع اللوائح والرتب والتسليح معتمدة من القيادة العامة لقطاع أمن المنشآت.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== نافذة التفاصيل التفاعلية (Modal) ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-xl rounded-3xl border border-lime-400/40 bg-[#0a1911] text-slate-100 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.75)]">
+      <button
+        type="button"
+        onclick="closeDetailModal()"
+        aria-label="إغلاق"
+        class="absolute top-5 left-5 w-9 h-9 rounded-xl bg-lime-500/10 border border-lime-500/30 text-lime-300 hover:bg-lime-400 hover:text-military-900 flex items-center justify-center font-bold transition cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div id="modalContent" class="space-y-4"></div>
+
+      <div class="mt-6 pt-4 border-t border-lime-500/20 flex flex-wrap items-center justify-between gap-3">
+        <div id="modalActionContainer"></div>
+        <button
+          type="button"
+          onclick="closeDetailModal()"
+          class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-military-900 font-extrabold text-xs sm:text-sm transition cursor-pointer mr-auto"
+        >
+          إغلاق النافذة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة البحث السريع (Search Modal) ==================== -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl rounded-3xl border border-lime-400/40 bg-[#0a1911] text-slate-100 overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-lime-500/20">
+        <svg class="w-5 h-5 text-lime-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="ابحث عن سلاح، مركبة، دورة تدريبية، أو اسم قائد..."
+          class="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none"
+        />
+        <button type="button" onclick="closeSearchModal()" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 hover:text-white cursor-pointer">ESC</button>
+      </div>
+      <div id="searchResults" class="max-h-80 overflow-y-auto p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== البرمجة التفاعلية وبيانات القطاع ==================== -->
+  <script>
+    // 1. بيانات الأسلحة المعتمدة (كل سلاح يقرأ صورته تلقائياً بنفس اسمه: Deagle.png, TEC-9.png, Shotgun.png, M4.png, Sniper.png)
+    const weaponsData = [
+      {
+        name: 'Deagle',
+        category: 'خفيف',
+        tag: 'سلاح',
+        rank: 'من رتبة متدرب فما فوق',
+        description: 'هو سلاح خفيف يستخدم من رتبة متدرب فما فوق، ويستخدم كطلق حي أو Taser.',
+        image: 'Deagle.png'
+      },
+      {
+        name: 'TEC-9',
+        category: 'متوسط',
+        tag: 'سلاح',
+        rank: 'من رتبة وكيل ضابط فما فوق',
+        description: 'هو سلاح متوسط يستخدم من رتبة وكيل ضابط فما فوق.',
+        image: 'TEC-9.png'
+      },
+      {
+        name: 'Shotgun',
+        category: 'متوسط',
+        tag: 'سلاح',
+        rank: 'من رتبة وكيل عريف فما فوق',
+        description: 'هو سلاح متوسط يستخدمه كل من يحمل رتبة وكيل عريف فما فوق.',
+        image: 'Shotgun.png'
+      },
+      {
+        name: 'M4',
+        category: 'ثقيل',
+        tag: 'سلاح',
+        rank: 'المهام العسكرية الكبيرة والقوات الخاصة',
+        description: 'هو سلاح ثقيل يستخدم في أكبر المهام العسكرية وللقوات الخاصة',
+        image: 'M4.png'
+      },
+      {
+        name: 'Sniper',
+        category: 'ثقيل',
+        tag: 'سلاح',
+        rank: 'حاملي دورة القوات الخاصة فقط',
+        description: 'هو سلاح قوي جدًا يستخدمه كل من يحمل دورة القوات الخاصة، في المهام العسكرية الكبيرة فقط.',
+        image: 'Sniper.png'
+      }
+    ];
+
+    // 2. بيانات المركبات المعتمدة (8 مركبات مطابقة تماماً)
+    const vehiclesData = [
+      {
+        name: 'فورد كراون فكتوريا',
+        group: 'أفراد',
+        rank: 'من رتبة متدرب حتى عريف',
+        role: 'دورية الميناء الأساسية والرقابة الميدانية ونقاط التفتيش.',
+        image: 'فورد كراون فكتوريا.png'
+      },
+      {
+        name: 'دراجة مرور',
+        group: 'أفراد',
+        rank: 'من رتبة رقيب فما فوق',
+        role: 'المناورة السريعة وتنظيم الحركة المرورية داخل محيط الميناء.',
+        image: 'دراجة مرور.png'
+      },
+      {
+        name: 'سطحة',
+        group: 'أفراد',
+        rank: 'من رتبة وكيل عريف فما فوق',
+        role: 'سحب المركبات المخالفة والمعطلة وتأمين مسارات الميناء البحري.',
+        image: 'سطحة.png'
+      },
+      {
+        name: 'فورد إكسبلور',
+        group: 'أفراد',
+        rank: 'من رتبة عريف إلى وكيل ضابط أول',
+        role: 'الدوريات الميدانية المتقدمة ومهام الاستجابة والتفتيش.',
+        image: 'فورد إكسبلور.png'
+      },
+      {
+        name: 'شيفروليه تاهو',
+        group: 'ضباط',
+        rank: 'من رتبة ملازم إلى نقيب داخل الميناء، ومن نقيب إلى لواء خارج الميناء',
+        role: 'مركبة الضباط الميدانية للإشراف على القطاعات والمهام الرسمية.',
+        image: 'شيفروليه تاهو.png'
+      },
+      {
+        name: 'تاهو قيادة',
+        group: 'ضباط',
+        rank: 'كل من يحمل رتبة تنسيق ومتابعة حرس',
+        role: 'إدارة وتنسيق العمليات الميدانية ومتابعة انتشار الأفراد.',
+        image: 'تاهو قيادة.png'
+      },
+      {
+        name: 'تاهو قوات',
+        group: 'خاصة',
+        rank: 'كل من يحمل رتبة القوات الخاصة',
+        role: 'مركبة التدخل السريع والاقتحام المخصصة لمديرية القوات الخاصة.',
+        image: 'تاهو قوات.png'
+      },
+      {
+        name: 'فورد موستنج',
+        group: 'ضباط',
+        rank: 'من رتبة ملازم فما فوق',
+        role: 'وحدة المطاردة السريعة والاستجابة الفورية للحالات الطارئة.',
+        image: 'فورد موستنج.png'
+      }
+    ];
+
+    // 3. بيانات الدورات التدريبية (مع روابط الدورات المعتمدة وزر الفتح المباشر)
+    const coursesData = [
+      {
+        code: 'C-01',
+        title: 'الدليل الشامل والمعتمد لأمن المنشآت',
+        description: 'بسم الله الرحمن الرحيم تأهيل الأفراد . أمن المنشآت',
+        image: 'الدليل الشامل والمعتمد لأمن المنشآت.png',
+        link: 'https://docs.google.com/presentation/d/1_SmjFNiJwX5xVJ1Nv-CVrnlhTA2h1gJyHatOqViw4Lg/edit?slide=id.p#slide=id.p'
+      },
+      {
+        code: 'C-02',
+        title: 'شخصية الحارس',
+        description: 'التعريف: هي تمثيل الشخصية العسكرية بكل احترافية، والهدف منها التحسين من تمثيلك مع جميع المواطنين والوظائف المعتمدة.',
+        image: 'شخصية الحارس.png',
+        link: 'https://docs.google.com/presentation/d/1XHL3CPyuNLSWgiePXsioU96bRvQYObONpbDD-j4XUg0/edit'
+      },
+      {
+        code: 'C-03',
+        title: 'مركز العمليات',
+        description: 'مركز العمليات هوا مركز مسؤول لتنظيم الميناء البحري بشكل احترافي و ممتاز',
+        image: 'مركز العمليات.png',
+        link: 'https://docs.google.com/presentation/d/1zi9Hk1BVgCQbaUV6RP010-MDsn4_0YKlNChTRg2iZSI/edit?slide=id.h38cdc4572de7438a_0_0#slide=id.h38cdc4572de7438a_0_0'
+      },
+      {
+        code: 'C-04',
+        title: 'دليل التعامل مع الأفراد',
+        description: 'هو تعريف التعامل مع الأفراد وكيفية التعامل معهم بشكل احترافي و ممتاز',
+        image: 'دليل التعامل مع الأفراد.png',
+        link: 'https://docs.google.com/document/d/1OxTnGkoyqT85X8p9UjNkVkI5O_H6RXUKOKFKJ69vjxY/edit?tab=t.0'
+      },
+      {
+        code: 'C-05',
+        title: 'دورة مكافحة الإرهاب',
+        description: 'هو قطاع مخصص للقبض على المهربين الذين يذهبون للميناء بطرق غير شرعية',
+        image: 'دورة مكافحة الإرهاب.png',
+        link: 'https://docs.google.com/presentation/d/1JKPbypUo06QEo0KT9sQZ4bAblEY0z90-oS11gIeiu28/edit?slide=id.h5d914e5c86c4a12c_0_600#slide=id.h5d914e5c86c4a12c_0_600'
+      },
+      {
+        code: 'C-06',
+        title: 'دورة خفر السواحل',
+        description: 'هي دورة مخصصة لتأمين السواحل المحيطة بكل ركن بالميناء البحري الخاص بالمدينة',
+        image: 'دورة خفر السواحل.png',
+        link: 'https://docs.google.com/presentation/d/10qw7rVPcDkme-jK130zYaWAd41mvFFM9vZaFnD98-Ow/edit?slide=id.p#slide=id.p'
+      },
+      {
+        code: 'C-07',
+        title: 'دورة السطحة والسحب',
+        description: 'دورة متخصصة في تنظيم عمليات السحب والإنقاذ الميداني للمركبات داخل نطاق الميناء.',
+        image: 'دورة السطحة والسحب.png',
+        link: 'https://docs.google.com/presentation/d/195YlXFnYftjYRaRqZLYe-U5dUHDzD2kjW-6hOKpPm9A/edit?slide=id.p#slide=id.p'
+      },
+      {
+        code: 'C-08',
+        title: 'دورة الدعم والإسناد',
+        description: 'هو قطاع مخصص لإحباط السرقات الكبيرة والمخططات الإجرامية المنظمة',
+        image: 'دورة الدعم والإسناد.png',
+        link: 'https://docs.google.com/presentation/d/1LiBo-9WBhZc98Oi_i0ORDDGInD9P6Q6z9CPP6GI-tAQ/edit?slide=id.p#slide=id.p'
+      },
+      {
+        code: 'C-09',
+        title: 'دورة الجناح الجوي',
+        description: 'دورة المراقبة والاستطلاع الجوي لتأمين محيط الميناء البحري ودعم الوحدات الميدانية.',
+        image: 'دورة الجناح الجوي.png',
+        link: 'https://docs.google.com/presentation/d/1IjDU-nAROFk3Z_a-INHhoPLfZO1GsfgPyhXuSooCZxY/edit?slide=id.g204cad22327_0_0#slide=id.g204cad22327_0_0'
+      }
+    ];
+
+    // 4. بيانات قيادات أمن المنشآت (6 قيادات مطابقة تماماً)
+    const leadershipData = [
+      { badge: 'القيادة 1', name: 'Joe Johnson', role: 'قائد أمن المنشآت العميد', active: true },
+      { badge: 'القيادة 2', name: 'Messi Johnson', role: 'نائب قائد أمن المنشآت العميد', active: true },
+      { badge: 'القيادة 3', name: 'Saiko William', role: 'نائب قائد أمن المنشآت العميد', active: true },
+      { badge: 'القيادة 4', name: 'Muastafa Hasaan', role: 'نائب قائد أمن المنشآت الرائد', active: true },
+      { badge: 'القيادة 5', name: 'Leader Williams', role: 'نائب قائد أمن المنشآت النقيب', active: true },
+      { badge: 'القيادة 6', name: 'لا يوجد حالياً', role: 'منصب قيادي شاغر', active: false }
+    ];
+
+    // رسم بطاقات الأسلحة
+    function renderWeapons(filter = 'all') {
+      const grid = document.getElementById('weaponsGrid');
+      const filtered = filter === 'all' ? weaponsData : weaponsData.filter(w => w.category === filter);
+
+      grid.innerHTML = filtered.map(weapon => `
+        <article
+          onclick="openDetailModal({
+            badge: '${weapon.tag} • فئة ${weapon.category}',
+            title: '${weapon.name}',
+            subtitle: '${weapon.rank}',
+            description: '${weapon.description}',
+            meta: [
+              { label: 'التصنيف', value: 'سلاح ${weapon.category}' },
+              { label: 'الرتبة المصرح لها', value: '${weapon.rank}' }
+            ]
+          })"
+          class="tactical-card cursor-pointer rounded-2xl border border-lime-500/20 bg-[#0b1b12]/95 light-card overflow-hidden shadow-lg hover:border-lime-400/60 flex flex-col justify-between"
+        >
+          <div class="bg-white p-5 h-44 flex items-center justify-center border-b border-lime-500/20 overflow-hidden">
+            <img
+              src="${weapon.image}"
+              onerror="this.src='https://placehold.co/400x200/ffffff/0f172a?text=${encodeURIComponent(weapon.name)}'"
+              alt="${weapon.name}"
+              class="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
+            />
+          </div>
+          <div class="p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border border-lime-400/40 bg-lime-400/10 text-lime-300">
+                ${weapon.tag}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-400">${weapon.category}</span>
+            </div>
+            <h3 class="text-xl font-black text-lime-400 tracking-wide">${weapon.name}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${weapon.description}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterWeapons(category, btnEl) {
+      document.querySelectorAll('#weaponFilters .filter-btn').forEach(btn => {
+        btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer';
+      });
+      btnEl.className = 'filter-btn active-filter px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-400 text-military-900 border border-lime-400 cursor-pointer';
+      renderWeapons(category);
+    }
+
+    // رسم بطاقات المركبات
+    function renderVehicles(filter = 'all') {
+      const grid = document.getElementById('vehiclesGrid');
+      const filtered = filter === 'all' ? vehiclesData : vehiclesData.filter(v => v.group === filter);
+
+      grid.innerHTML = filtered.map((vehicle, idx) => `
+        <article
+          onclick="openDetailModal({
+            badge: 'مركبة معتمدة • 0${idx + 1}',
+            title: '${vehicle.name}',
+            subtitle: '${vehicle.rank}',
+            description: '${vehicle.role}',
+            meta: [
+              { label: 'صلاحية الاستخدام', value: '${vehicle.rank}' },
+              { label: 'المهام الميدانية', value: '${vehicle.role}' }
+            ]
+          })"
+          class="tactical-card cursor-pointer rounded-2xl border border-lime-500/20 bg-[#0b1b12]/95 light-card overflow-hidden shadow-lg hover:border-lime-400/60 flex flex-col justify-between"
+        >
+          <div class="relative h-36 bg-[#0b1e14] flex items-center justify-center border-b border-lime-500/20 overflow-hidden">
+            <img
+              src="${vehicle.image}"
+              onerror="this.src='https://placehold.co/400x220/0d2418/a3e635?text=${encodeURIComponent(vehicle.name)}'"
+              alt="${vehicle.name}"
+              class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-md text-[11px] font-bold border border-lime-400/40 bg-black/65 text-lime-300 backdrop-blur-sm">
+              مركبة
+            </span>
+          </div>
+          <div class="p-5 space-y-2">
+            <h3 class="text-lg font-black text-lime-400">${vehicle.name}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${vehicle.rank}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filterVehicles(group, btnEl) {
+      document.querySelectorAll('#vehicleFilters .v-filter-btn').forEach(btn => {
+        btn.className = 'v-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-500/10 text-lime-300 border border-lime-500/25 hover:bg-lime-500/20 cursor-pointer';
+      });
+      btnEl.className = 'v-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-lime-400 text-military-900 border border-lime-400 cursor-pointer';
+      renderVehicles(group);
+    }
+
+    // رسم بطاقات الدورات
+    function renderCourses() {
+      const grid = document.getElementById('coursesGrid');
+      grid.innerHTML = coursesData.map(course => `
+        <article
+          onclick="openDetailModal({
+            badge: 'أمن المنشآت • ${course.code}',
+            title: '${course.title}',
+            subtitle: 'دورة تدريبية معتمدة لرفع الكفاءة والترقي',
+            description: '${course.description}',
+            actionUrl: '${course.link}',
+            actionLabel: 'Open • فتح الدورة',
+            meta: [
+              { label: 'رمز الدورة', value: '${course.code}' },
+              { label: 'الجهة المشرفة', value: 'أكاديمية التدريب والتأهيل - ULG' }
+            ]
+          })"
+          class="tactical-card cursor-pointer rounded-2xl border border-lime-500/20 bg-[#0b1b12]/95 light-card overflow-hidden shadow-lg hover:border-lime-400/60 flex flex-col justify-between"
+        >
+          <div class="relative h-36 bg-gradient-to-br from-[#0e2618] via-[#091810] to-[#132f1e] overflow-hidden border-b border-lime-500/20">
+            <img
+              src="${course.image}"
+              onerror="this.style.display='none'"
+              alt="${course.title}"
+              class="absolute inset-0 w-full h-full object-cover opacity-80"
+            />
+            <div class="relative z-10 h-full p-5 flex flex-col justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-lime-400/20 text-lime-300 border border-lime-400/35 backdrop-blur-sm">
+                  أمن المنشآت
+                </span>
+                <span class="text-xs font-black text-lime-300 font-mono bg-black/50 px-2 py-0.5 rounded">${course.code}</span>
+              </div>
+              <div class="text-xs font-bold text-white line-clamp-1">
+                ${course.title}
+              </div>
+            </div>
+          </div>
+          <div class="p-5 space-y-2.5">
+            <h3 class="text-lg font-black text-lime-400 leading-snug">${course.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${course.description}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // رسم بطاقات القيادات
+    function renderLeadership() {
+      const grid = document.getElementById('leadershipGrid');
+      grid.innerHTML = leadershipData.map(leader => `
+        <article class="tactical-card rounded-2xl border ${leader.active ? 'border-lime-500/25 bg-[#0b1b12]/95' : 'border-slate-600/30 bg-[#0b1b12]/60 opacity-80'} light-card p-5 flex items-center justify-between gap-4 shadow-md">
+          <div class="space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold border border-lime-400/40 bg-lime-400/10 text-lime-300">
+              ${leader.badge}
+            </span>
+            <h3 class="text-xl font-black ${leader.active ? 'text-lime-400' : 'text-slate-400'}">
+              ${leader.name}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300">${leader.role}</p>
+          </div>
+
+          <div class="w-12 h-12 rounded-2xl bg-lime-400/10 border border-lime-400/25 flex items-center justify-center text-lime-400 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // نوافذ المعلومات السريعة لأزرار الصفحة الرئيسية الثلاثة
+    function openQuickInfoModal(type) {
+      const presets = {
+        recruitment: {
+          badge: 'بوابة التجنيد والتوظيف • ULG',
+          title: 'متطلبات توظيف أمن المنشآت',
+          subtitle: 'الشروط الأساسية للانضمام إلى القطاع في سيرفر ULG',
+          description: 'يجب على المتقدم الالتزام التام بقوانين السيرفر والتسلسل القيادي، امتلاك سجل نظيف، اجتياز المقابلة الشخصية والفحص الميداني، وإتمام دورة التأهيل التأسيسي للأفراد بنجاح.',
+          actionUrl: 'https://docs.google.com/document/d/1E0mKsrn-KVIkJzj_baj5ZY1rIq1fqTS-1GjvdtaWbHA/edit?tab=t.0',
+          actionLabel: 'Open • فتح متطلبات التوظيف',
+          meta: [
+            { label: 'الرتبة الابتدائية', value: 'متدرب أمن منشآت' },
+            { label: 'التسليح الابتدائي', value: 'Deagle (طلق حي / Taser)' },
+            { label: 'المركبة الابتدائية', value: 'فورد كراون فكتوريا' }
+          ]
+        },
+        schedule: {
+          badge: 'التنظيم الميداني • ULG',
+          title: 'جدول أمن المنشآت المعتمد - يو إل جي',
+          subtitle: 'توزيع المهام والنوبات الميدانية داخل الميناء البحري',
+          description: 'يشمل الجدول المعتمد تنظيم نقاط التفتيش عند البوابات الرئيسية، دوريات خفر السواحل المحيطة بالميناء، الاستطلاع عبر الجناح الجوي، ومناوبات مركز العمليات على مدار الساعة.',
+          actionUrl: 'https://docs.google.com/spreadsheets/d/1gKamX4-Gi2xFeXFXUzKuhfUty0zYXcm7B9RRpI5G8rQ/edit?usp=sharing',
+          actionLabel: 'Open • فتح الجدول المعتمد',
+          meta: [
+            { label: 'نطاق المسؤولية', value: 'الميناء البحري والسواحل المحيطة' },
+            { label: 'الإشراف المباشر', value: 'مركز العمليات والقيادة العامة' }
+          ]
+        },
+        coursesPortal: {
+          badge: 'الأكاديمية التدريبية • ULG',
+          title: 'بوابة الدورات التدريبية',
+          subtitle: 'مسارات التطوير والترقي لرتب الأفراد والضباط',
+          description: 'تضم البوابة 9 دورات تخصصية معتمدة تبدأ من الدليل الشامل وشخصية الحارس، وصولاً إلى دورات مكافحة الإرهاب، خفر السواحل، الدعم والإسناد، والجناح الجوي.',
+          meta: [
+            { label: 'عدد الدورات المتاحة', value: '9 دورات تدريبية معتمدة' },
+            { label: 'الهدف', value: 'رفع الكفاءة الميدانية واستحقاق الترقي' }
+          ]
+        }
+      };
+
+      if (presets[type]) {
+        openDetailModal(presets[type]);
+      }
+    }
+
+    // فتح نافذة التفاصيل
+    function openDetailModal(data) {
+      const modal = document.getElementById('detailModal');
+      const content = document.getElementById('modalContent');
+      const actionBox = document.getElementById('modalActionContainer');
+
+      const metaHtml = (data.meta || []).map(item => `
+        <div class="p-3 rounded-xl bg-black/35 border border-lime-500/20">
+          <div class="text-[11px] font-bold text-lime-400/80">${item.label}</div>
+          <div class="text-sm font-bold text-white mt-0.5">${item.value}</div>
+        </div>
+      `).join('');
+
+      content.innerHTML = `
+        <span class="inline-block px-3 py-1 rounded-lg text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/30">
+          ${data.badge || 'قطاع أمن المنشآت'}
+        </span>
+        <h3 class="text-2xl font-black text-lime-400">${data.title}</h3>
+        ${data.subtitle ? `<p class="text-xs sm:text-sm font-bold text-amber-300/90">${data.subtitle}</p>` : ''}
+        <p class="text-sm text-slate-200 leading-relaxed">${data.description}</p>
+        ${metaHtml ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">${metaHtml}</div>` : ''}
+      `;
+
+      if (actionBox) {
+        actionBox.innerHTML = data.actionUrl
+          ? `<a
+              href="${data.actionUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-military-900 font-extrabold text-xs sm:text-sm shadow-[0_6px_20px_rgba(245,158,11,0.3)] transition"
+            >
+              <span>${data.actionLabel || 'Open'}</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>`
+          : '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // البحث الشامل الفوري
+    function openSearchModal() {
+      const modal = document.getElementById('searchModal');
+      const input = document.getElementById('searchInput');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.value = '';
+      handleSearch('');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeSearchModal() {
+      const modal = document.getElementById('searchModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      const resultsBox = document.getElementById('searchResults');
+
+      const allItems = [
+        ...weaponsData.map(w => ({ type: 'سلاح', title: w.name, sub: w.description, href: '#weapons' })),
+        ...vehiclesData.map(v => ({ type: 'مركبة', title: v.name, sub: v.rank, href: '#vehicles' })),
+        ...coursesData.map(c => ({ type: 'دورة تدريبية', title: c.title, sub: c.description, href: '#courses' })),
+        ...leadershipData.filter(l => l.active).map(l => ({ type: 'قيادة', title: l.name, sub: l.role, href: '#leaders' }))
+      ];
+
+      const matches = q
+        ? allItems.filter(item => item.title.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q) || item.type.includes(q))
+        : allItems.slice(0, 8);
+
+      if (!matches.length) {
+        resultsBox.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">لا توجد نتائج مطابقة لعبارة البحث "${query}"</div>`;
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(item => `
+        <a
+          href="${item.href}"
+          onclick="closeSearchModal()"
+          class="block p-3.5 rounded-2xl bg-white/[0.04] hover:bg-lime-400/15 border border-transparent hover:border-lime-400/35 transition"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm text-lime-400">${item.title}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-lime-400/15 text-lime-300 font-bold">${item.type}</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1 line-clamp-1">${item.sub}</p>
+        </a>
+      `).join('');
+    }
+
+    // تبديل الوضع الداكن / الفاتح مع الحفاظ على التباين العالي
+    let isDarkMode = true;
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      const headerEl = document.getElementById('mainHeader');
+      const subtitleEl = document.getElementById('headerSubtitle');
+      const iconEl = document.getElementById('themeIcon');
+
+      if (isDarkMode) {
+        htmlEl.classList.add('dark');
+        bodyEl.classList.remove('tactical-bg-light', 'text-slate-900');
+        bodyEl.classList.add('tactical-bg-dark', 'text-slate-100');
+        headerEl.style.backgroundColor = 'rgba(7, 17, 11, 0.9)';
+        subtitleEl.className = 'text-[11px] sm:text-xs font-medium text-slate-300/80';
+        iconEl.textContent = '🌙';
+        document.querySelectorAll('.light-card').forEach(el => {
+          el.classList.remove('!bg-white', '!text-slate-800', '!border-emerald-700/20', '!shadow-md');
+        });
+        document.querySelectorAll('.light-title').forEach(el => {
+          el.classList.remove('!text-slate-900');
+        });
+      } else {
+        htmlEl.classList.remove('dark');
+        bodyEl.classList.remove('tactical-bg-dark', 'text-slate-100');
+        bodyEl.classList.add('tactical-bg-light', 'text-slate-900');
+        headerEl.style.backgroundColor = 'rgba(243, 247, 244, 0.94)';
+        subtitleEl.className = 'text-[11px] sm:text-xs font-semibold text-slate-600';
+        iconEl.textContent = '☀️';
+        document.querySelectorAll('.light-card').forEach(el => {
+          el.classList.add('!bg-white', '!text-slate-800', '!border-emerald-700/20', '!shadow-md');
+        });
+        document.querySelectorAll('.light-title').forEach(el => {
+          el.classList.add('!text-slate-900');
+        });
+      }
+      updateNavLinkTheme();
+    }
+
+    function updateNavLinkTheme() {
+      document.querySelectorAll('.hud-nav-link').forEach(link => {
+        if (!link.classList.contains('is-active')) {
+          if (isDarkMode) {
+            link.classList.remove('text-slate-800');
+            link.classList.add('text-slate-200');
+          } else {
+            link.classList.remove('text-slate-200');
+            link.classList.add('text-slate-800');
+          }
+        }
+      });
+    }
+
+    // قائمة الجوال
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').classList.add('hidden');
+    }
+
+    // تأثير الإضاءة الخفيفة عند تحريك الماوس على الهيدر (HUD Spotlight)
+    function initHeaderSpotlight() {
+      const header = document.getElementById('mainHeader');
+      if (!header) return;
+
+      header.addEventListener('mousemove', e => {
+        const rect = header.getBoundingClientRect();
+        header.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        header.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        header.style.setProperty('--spot-opacity', '1');
+      }, { passive: true });
+
+      header.addEventListener('mouseleave', () => {
+        header.style.setProperty('--spot-opacity', '0');
+      });
+    }
+
+    // تحديث الرابط النشط وشريط التقدم عند التمرير
+    function initScrollTracking() {
+      const sections = ['home', 'weapons', 'vehicles', 'courses', 'special-forces', 'leaders'];
+      const progressBar = document.getElementById('scrollProgress');
+
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (docHeight > 0 && progressBar) {
+          progressBar.style.width = `${Math.min(100, (scrollTop / docHeight) * 100)}%`;
+        }
+
+        let currentSection = 'home';
+        for (const id of sections) {
+          const el = document.getElementById(id);
+          if (el && scrollTop >= el.offsetTop - 160) {
+            currentSection = id;
+          }
+        }
+
+        document.querySelectorAll('.hud-nav-link').forEach(link => {
+          if (link.dataset.nav === currentSection) {
+            link.classList.add('is-active');
+            link.classList.remove('text-slate-200', 'text-slate-800');
+          } else {
+            link.classList.remove('is-active');
+            link.classList.add(isDarkMode ? 'text-slate-200' : 'text-slate-800');
+          }
+        });
+      }, { passive: true });
+    }
+
+    // اختصارات لوحة المفاتيح وإغلاق النوافذ عند النقر بالخارج
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      } else if (e.key === 'Escape') {
+        closeDetailModal();
+        closeSearchModal();
+      }
+    });
+
+    document.getElementById('detailModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeDetailModal();
+    });
+
+    document.getElementById('searchModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeSearchModal();
+    });
+
+    // تهيئة التطبيق عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      renderWeapons();
+      renderVehicles();
+      renderCourses();
+      renderLeadership();
+      initHeaderSpotlight();
+      initScrollTracking();
+    });
+  </script>
+</body>
+</html>
